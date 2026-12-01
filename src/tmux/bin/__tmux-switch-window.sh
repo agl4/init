@@ -15,7 +15,7 @@ target_pane=$(tmux lsw -aF "#{window_activity} #{session_name}:#{window_index} #
                   sort -rn |\
                   # remove timestamp
                   cut -d " " -f2- |\
-                  fzf --reverse --preview="tmux capture-pane -ep -t {1}" --preview-window down,follow |\
+                  fzf --exact --reverse --preview="tmux capture-pane -ep -t {1}" --preview-window down,follow |\
                   # get only the target pane id
                   cut -d " " -f1)
 

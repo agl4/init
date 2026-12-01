@@ -16,7 +16,7 @@ hsize=$(tmux display -p -t "$pane" '#{history_size}')
 line=$(tmux capture-pane -p -S - -t "$pane" |\
            # prefix each line with its 0-based index
            awk '{print NR-1 "\t" $0}' |\
-           fzf --tac --no-sort --delimiter '\t' --with-nth 2.. |\
+           fzf --exact --tac --no-sort --delimiter '\t' --with-nth 2.. |\
            cut -f1)
 
 [ -n "$line" ] || exit 0
