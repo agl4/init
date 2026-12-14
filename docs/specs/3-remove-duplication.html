@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<title>3-remove-duplication.html</title>
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+
+</head>
+
+<body>
+
+<h1 id="spec-3-remove-duplication">Spec 3: remove duplication</h1>
+<h2 id="context">Context</h2>
+<p>After PR 2, the repo still has a workflow per distro, seven
+near-identical Dockerfiles, three identical openSUSE files and about 45
+<code>git config</code> commands. Supporting a distro means editing
+several places, and they have already drifted apart. This PR gives each
+fact one home.</p>
+<p><strong>Not in scope:</strong> replacing Make, or rewriting the
+helper scripts.</p>
+<h2 id="one-ci-workflow-no-docker-images">1. One CI workflow, no Docker
+images</h2>
+<p>Add <code>.github/workflows/ci.yml</code>, run on pull requests,
+pushes to <code>main</code>, and weekly to catch breakage in rolling
+distros.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Job</th>
+<th>Runs on</th>
+<th>Steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint</code></td>
+<td>Ubuntu runner</td>
+<td><code>shellcheck</code> on all shell scripts,
+<code>bats tests/</code></td>
+</tr>
+<tr>
+<td><code>linux</code></td>
+<td>Matrix of stock images: <code>debian:13</code>,
+<code>ubuntu:24.04</code>, <code>ubuntu:26.04</code>,
+<code>ubuntu:rolling</code>, <code>ubuntu:devel</code>,
+<code>fedora:46</code>, <code>opensuse/tumbleweed</code>,
+<code>opensuse/leap</code></td>
+<td>bootstrap, second <code>make shell</code>,
+<code>make app-mise</code>, <code>make test-app-mise</code></td>
+</tr>
+<tr>
+<td><code>macos</code></td>
+<td>macOS runner</td>
+<td>Same as <code>linux</code></td>
+</tr>
+<tr>
+<td><code>freebsd</code></td>
+<td>FreeBSD VM action, as today</td>
+<td>bootstrap, <code>gmake server</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Bootstrap runs with <code>BOOTSTRAP_DIR</code> set to the checkout,
+so CI tests the pushed code.</li>
+<li>openSUSE images need <code>tar</code>, <code>gzip</code> and
+<code>git</code> installed before the checkout step.</li>
+<li>Linux jobs set <code>DEBIAN_FRONTEND=noninteractive</code> and
+<code>LC_ALL=C.UTF-8</code>, replacing the Dockerfiles’ locale
+setup.</li>
+<li>One failing distro doesn’t cancel the others, and
+<code>ubuntu:devel</code> may fail without failing the run.</li>
+</ul>
+<p><strong>Delete:</strong> - <code>docker/</code> - all
+<code>base-*.yml</code>, <code>common-docker.yml</code>,
+<code>apps-mise.yml</code>, <code>shell-tests.yml</code>,
+<code>github-super-linter.yml</code> and
+<code>.github/workflows/old/</code> - the Ubuntu 24.04 Renovate rule
+from PR 1</p>
+<p>Only <code>ci.yml</code> and <code>release-please.yml</code>
+remain.</p>
+<p><strong>Trade-offs:</strong> each run installs packages from scratch,
+so Linux jobs get slower. Super-linter also checked YAML and Markdown,
+and that goes away.</p>
+<h2 id="distro-files">2. Distro files</h2>
+<ul>
+<li><code>opensuse-leap.mk</code> and <code>opensuse-slowroll.mk</code>
+become <code>include make/distro/opensuse-tumbleweed.mk</code>, as
+<code>raspbian.mk</code> already does for Debian. The files stay,
+because the <code>Makefile</code> picks them by the <code>ID</code> in
+<code>/etc/os-release</code>. Only their duplicated content goes.</li>
+<li>Distro and OS package lists drop
+<code>curl fish git tmux bash</code>, which the <code>Makefile</code>
+already adds everywhere.</li>
+</ul>
+<h2 id="git-settings-in-a-real-config-file">3. Git settings in a real
+config file</h2>
+<p>Replace the <code>git config</code> commands in
+<code>make/base/git.mk</code> with <code>src/git/config</code>,
+installed as <code>~/.config/git/init.config</code>.</p>
+<ul>
+<li><code>~/.config/git/config</code> loads it through an
+<code>[include]</code> at the <strong>top</strong>, so anything set on
+the machine itself wins.</li>
+<li><strong>First run only:</strong> back up
+<code>~/.config/git/config</code>, remove the keys the new file defines,
+then add the include. Without this, old values would hide later changes
+from the repo. Other keys and includes stay.</li>
+<li><code>ghq.root</code> stays a <code>git config</code> command,
+because it can hold extra machine-specific paths.</li>
+</ul>
+<p><strong>Watch out:</strong> the first run removes <em>all</em> values
+of those keys, including any extra <code>credential.helper</code> you
+added by hand. They remain in the backup.</p>
+<h2 id="readme">4. README</h2>
+<ul>
+<li>One CI badge instead of the status tables.</li>
+<li>List only targets that exist: <code>install</code>,
+<code>shell</code>, <code>desktop</code>, <code>server</code>,
+<code>app-mise</code>, <code>gh-login</code>,
+<code>test-shell</code>.</li>
+<li>Supported versions match the CI matrix. The README says Fedora 43-44
+today, while CI uses 46.</li>
+</ul>
+<h2 id="open-question">Open question</h2>
+<p>Does anything outside this repo use the
+<code>ghcr.io/agl4/init/*</code> images? If so, keep
+<code>docker/</code> and its build workflow. Published images stay in
+the registry until you delete them.</p>
+<h2 id="verification">Verification</h2>
+<ol type="1">
+<li>CI passes on every matrix entry, and a deliberately broken Makefile
+fails it.</li>
+<li><code>shellcheck</code> passes. It wasn’t available during the
+review, so expect some fixes in this PR.</li>
+<li>For each distro, <code>make -n install</code> shows the same
+packages before and after. Only duplicates disappear.</li>
+<li><code>git config --list</code> gives the same effective settings
+before and after on a machine with existing config. A second
+<code>make git</code> changes nothing.</li>
+<li>A setting added by hand to <code>~/.config/git/config</code>
+overrides the repo’s value and survives <code>make git</code>.</li>
+</ol>
+
+</body>
+</html>

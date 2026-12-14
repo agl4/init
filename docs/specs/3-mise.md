@@ -1,14 +1,16 @@
-# Spec 2: replace the nodenv, pyenv, gh and ghq installers with mise
+# Spec 3: replace the nodenv, pyenv, gh and ghq installers with mise
 
 ## Context
 
-Four hand-written installers set up developer tools today. They need compiler packages per distro, 18 workflow files and custom architecture mapping, and parts are broken: wrong apt architecture for `gh`, wrong arm64 name for `ghq`, no targets for Slowroll or Raspbian.
+Four hand-written installers set up developer tools today. They need compiler packages per distro and custom architecture mapping, and parts are broken: wrong apt architecture for `gh`, wrong arm64 name for `ghq`, no targets for Slowroll or Raspbian.
 
-[mise](https://mise.jdx.dev) installs all of these tools as prebuilt binaries from one TOML file that Renovate can update. About 800 lines in 30 files go away. Adding a tool becomes a one-line change.
+[mise](https://mise.jdx.dev) installs all of these tools as prebuilt binaries from one TOML file that Renovate can update. Adding a tool becomes a one-line change.
 
 **Depends on PR 1:** bash must load `conf.d` in sorted order. Otherwise Homebrew's `node` or `python` could win over mise.
 
-**Not in scope:** OS packages, dotfiles, sshd, `src/shell` and the base image workflows.
+**Depends on PR 2:** `ci.yml` already exists and the Docker images are gone, so this PR only swaps the app steps.
+
+**Not in scope:** OS packages, dotfiles, sshd and `src/shell`.
 
 ## Decisions
 
@@ -70,24 +72,17 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 fish_add_path --global --path --move --prepend $HOME/.local/share/mise/shims
 ```
 
-**`.github/workflows/apps-mise.yml`**
-- A Linux matrix over the eight existing GHCR images, plus one macOS job. Each runs `make app-mise`, then `make test-app-mise`.
-- Triggered by changes to `share/mise/**`, `make/apps/mise.mk`, `make/base/bash.mk`, `Makefile` or the workflow itself.
-- Sets `GITHUB_TOKEN` so downloads don't hit GitHub's anonymous rate limit.
-
 ## Files to change
 
 - `Makefile`: replace the four app includes with `make/apps/mise.mk`.
-- `docker/*/Dockerfile` (7 files): drop `make pyenv-deps` and `make nodenv-deps`, which no longer exist.
+- `.github/workflows/ci.yml`: in the `linux` and `macos` jobs, replace the nodenv and pyenv steps with `make app-mise` and `make test-app-mise`. Set `GITHUB_TOKEN` so downloads don't hit GitHub's anonymous rate limit. Lower the job timeout, since nothing compiles any more.
 - `renovate.json`: point the custom regex at `mise.mk` instead of `ghq.mk`, and group all mise tools into one PR.
-- `README.md`: replace the nodenv and pyenv sections and badges with one `make app-mise` section.
+- `README.md`: in the target list, replace `app-nodenv`, `app-pyenv`, `app-gh` and `app-ghq` with `app-mise`, and describe it in one section.
 
 ## Files to delete
 
 - `make/apps/{nodenv,pyenv,gh,ghq}.mk`
 - `share/app-nodenv/`, `share/app-pyenv/`
-- `.github/workflows/apps-{gh,ghq,nodenv,pyenv}*.yml` (14 files)
-- `.github/workflows/common-app*.yml` (4 files)
 
 ## Migration on existing machines
 
@@ -109,12 +104,12 @@ It leaves `~/.nodenv`, `~/.pyenv` and any system `gh` package alone. Delete thos
 
 ## Verification
 
-1. `make app-mise && make test-app-mise` passes in a Debian container, then on all CI images and macOS.
+1. `make app-mise && make test-app-mise` passes in a Debian container, then in every `linux` and `macos` CI job.
 2. A second `make app-mise` downloads nothing.
 3. On a machine with the old setup, new bash and fish sessions resolve `node`, `python` and `ghq` to mise.
 4. Each language server starts: run every npm tool once with `--version` or `--help`.
 5. On macOS, Emacs launched from the Dock finds `bash-language-server`.
-6. `git grep -nE 'nodenv|pyenv'` finds only the changelog, `.github/workflows/old/` and the cleanup lines.
+6. `git grep -nE 'nodenv|pyenv'` finds only the changelog, the specs and the cleanup lines.
 7. After merge, Renovate's dashboard lists every tool in `config.toml` and `MISE_VERSION`.
 
 

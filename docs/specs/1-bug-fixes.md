@@ -4,7 +4,7 @@
 
 The review found bugs that leave machines misconfigured, skip monitoring, or make CI test the wrong code. This PR fixes them without restructuring anything.
 
-**Not in scope:** bugs in files PR 2 deletes (`gh.mk`, `ghq.mk`, missing Slowroll/Raspbian app targets) and README corrections (PR 2 and PR 3).
+**Not in scope:** bugs in files PR 3 deletes (`gh.mk`, `ghq.mk`, missing Slowroll/Raspbian app targets) and README corrections (PR 2 and PR 3).
 
 ## Bootstrap and CI
 
@@ -61,7 +61,7 @@ Use the mock-command pattern from `tests/keys.bats`. Each test must fail before 
 - **`~/.ssh/config` gets replaced** the next time you run `make shell`. Compare it with `src/ssh/conf/config` first. The repo version also sets `StrictHostKeyChecking yes`, so unknown hosts are refused until you add them with `add-ssh-hostkey.sh`.
 - **`make install` on macOS upgrades every Homebrew package**, as it already does for system packages on Linux.
 - **`get-link-string.sh` includes digits by default.** On macOS it currently returns letters only.
-- **Branch builds now contain branch code** but still push to the same image tag as `main`. PR 3 removes these images.
+- **Branch builds now contain branch code** but still push to the same image tag as `main`. PR 2 removes these images.
 
 ## Verification
 
