@@ -5,11 +5,13 @@ on:
     paths:
       - 'src/shell/**'
       - 'tests/**'
+      - bootstrap.sh
       - '.github/workflows/shell-tests.yml'
   pull_request:
     paths:
       - 'src/shell/**'
       - 'tests/**'
+      - bootstrap.sh
       - '.github/workflows/shell-tests.yml'
 
 jobs:
@@ -25,4 +27,4 @@ jobs:
           sudo apt-get install -y bats
 
       - name: Run Tests
-        run: bats tests/keys.bats
+        run: bats tests/

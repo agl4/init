@@ -15,3 +15,5 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           bash bootstrap.sh
+        env:
+          BOOTSTRAP_DIR: ${{ github.workspace }}

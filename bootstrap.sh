@@ -4,10 +4,17 @@ set -eu
 
 OS=$(uname -s)
 THIS_REPO=https://github.com/agl4/init
-WORKDIR=$(mktemp -d)
-BOOTSTRAP_BRANCH=${BRANCH:="main"}
+BOOTSTRAP_BRANCH=${BOOTSTRAP_BRANCH:-${BRANCH:-main}}
+# Set BOOTSTRAP_DIR to install from an existing checkout instead of cloning
+BOOTSTRAP_DIR=${BOOTSTRAP_DIR:-}
 
 cloning_repo(){
+    if [ -n "$BOOTSTRAP_DIR" ] ; then
+        WORKDIR=$BOOTSTRAP_DIR
+        return
+    fi
+    WORKDIR=$(mktemp -d)
+    trap cleanup EXIT
     git clone -b "$BOOTSTRAP_BRANCH" --depth 1 "$THIS_REPO" "${WORKDIR}/"
 }
 

@@ -17,6 +17,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_commit.id || github.ref_name }}
       - run: bash bootstrap.sh
+        env:
+          BOOTSTRAP_DIR: ${{ github.workspace }}
       - run: make ${{ inputs.application }}
       - run: |
           make bash
