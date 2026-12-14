@@ -8,7 +8,7 @@ freebsd-pkg-update :
 .PHONY : freebsd-pkg-upgrade
 freebsd-pkg-upgrade :
 	@export ASSUME_ALWAYS_YES=YES ; pkg upgrade -y
-	@export PAGER=cat ; freebsd-update fetch install --not-running-from-cron
+	# @export PAGER=cat ; freebsd-update fetch install --not-running-from-cron
 
 .PHONY : freebsd-base
 freebsd-base : freebsd-pkg-update
