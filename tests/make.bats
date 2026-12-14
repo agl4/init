@@ -80,3 +80,14 @@ ssh_server() {
     GITHUB_ACTIONS=true ssh_server DISTRIBUTION=ubuntu
     grep -q "sshd_config_github_actions $BATS_TEST_TMPDIR/etc/sshd_config$" "$LOG"
 }
+
+@test "SSH key exchange prefers post-quantum and falls back to curve25519" {
+    for f in src/ssh/conf/config src/ssh-server/sshd_config; do
+        # Resolved by the installed OpenSSH, so this also fails on unknown names
+        kex="$(ssh -F none -G -o "$(grep ^KexAlgorithms "$f")" host | grep -i '^kexalgorithms ')"
+        echo "$f: $kex"
+        [[ "$kex" =~ ^kexalgorithms\ (mlkem768|sntrup761)x25519 ]]
+        [[ "$kex" == *",curve25519-sha256"* ]]
+        [[ "$kex" != *"nistp"* && "$kex" != *"sha1"* && "$kex" != *"group14"* ]]
+    done
+}
