@@ -1,11 +1,11 @@
 SCRIPTS := $(addprefix ${PREFIX}/,$(notdir $(wildcard ${SRCDIR}/shell/*.sh)))
-$(SCRIPTS) : $(wildcard ${SRCDIR}/shell/*.sh)
+$(SCRIPTS) : ${PREFIX}/% : ${SRCDIR}/shell/%
 	@install -m 0700 -v -d ${PREFIX}
-	@install -m 0700 -v ${SRCDIR}/shell/$(notdir $@) $@
+	@install -m 0700 -v $< $@
 OS_SCRIPTS := $(addprefix ${PREFIX}/,$(notdir $(wildcard ${SRCDIR}/os/${OS}/*)))
-$(OS_SCRIPTS) :
+$(OS_SCRIPTS) : ${PREFIX}/% : ${SRCDIR}/os/${OS}/%
 	@install -m 0700 -v -d "${PREFIX}"
-	@install -m 0700 -v "${SRCDIR}/os/${OS}/$(notdir $@)" "$@"
+	@install -m 0700 -v "$<" "$@"
 
 .PHONY : scripts
 scripts : $(SCRIPTS) $(OS_SCRIPTS)

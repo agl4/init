@@ -16,10 +16,18 @@ $(BASH_PREFIX)/conf.d/%: $(BASH_DIR_SRC)/%
 bash_install : $(addprefix $(BASH_PREFIX)/conf.d/, $(patsubst ${BASH_DIR_SRC}/%,%,${BASH_FILES}))
 	@install -m 0700 -d -v ${BASH_PREFIX}/conf.d
 
+# The glob expands in sorted order
+BASH_LOADER := for BASHRC in "$(BASH_PREFIX)/conf.d"/*.bash ; do source "$$BASHRC" ; done
+
+# Replaces the old, unsorted loader in place. No sed -i, because .bashrc may be a symlink
 .PHONY : insert_bashrc_loader
 insert_bashrc_loader :
-	@grep -q '^while read -r BASHRC' ${BASHRC} ||\
-		echo 'while read -r BASHRC ; do source "$$BASHRC" ; done < <(find "${BASH_PREFIX}/conf.d" -type f -name "*.bash")' >> ${BASHRC}
+	@if grep -q '^while read -r BASHRC' ${BASHRC} 2>/dev/null ; then \
+		new=$$(sed 's|^while read -r BASHRC.*|$(BASH_LOADER)|' ${BASHRC}) && \
+		printf '%s\n' "$$new" > ${BASHRC} ; \
+	elif ! grep -q '^for BASHRC in' ${BASHRC} 2>/dev/null ; then \
+		echo '$(BASH_LOADER)' >> ${BASHRC} ; \
+	fi
 
 # Main target to install fish and update Fisher
 .PHONY : bash

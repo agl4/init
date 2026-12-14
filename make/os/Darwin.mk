@@ -22,7 +22,7 @@ darwin-brew-update : | $(BREW)
 
 .PHONY : darwin-brew-upgrade
 darwin-brew-upgrade : | $(BREW)
-	@${BREW} update
+	@${BREW} upgrade
 
 .PHONY : darwin-base
 darwin-base : | $(BREW)
