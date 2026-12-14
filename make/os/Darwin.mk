@@ -7,7 +7,7 @@ BREW := /usr/local/bin/brew
 endif
 
 PACKAGES += curl fish git gnupg mosh openssh tmux fzf git-lfs git-annex
-PACKAGES += sqlite3 ripgrep hunspell unzip pinentry-mac gopass
+PACKAGES += sqlite3 ripgrep hunspell unzip pinentry-mac gopass go
 PACKAGES_CASKS := emacs-app
 
 export NONINTERACTIVE := 1

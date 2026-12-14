@@ -1,0 +1,32 @@
+---
+name: age-linux
+
+on:
+  push:
+    paths:
+      - make/apps/age.mk
+      - share/app-age/age-sigsum-key.pub
+  workflow_run:
+    workflows:
+      - Docker images
+    types:
+      - completed
+
+jobs:
+  app:
+    uses: ./.github/workflows/common-app.yml
+    strategy:
+      matrix:
+        distro:
+          - debian
+          - fedora-latest
+          - ubuntu-rolling
+          - ubuntu-devel
+          - ubuntu-24.04
+          - ubuntu-26.04
+          - opensuse-tumbleweed
+        application:
+          - app-age
+    with:
+      distro: ${{ matrix.distro}}
+      application: ${{ matrix.application }}

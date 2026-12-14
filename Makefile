@@ -75,6 +75,7 @@ include make/apps/nodenv.mk
 include make/apps/pyenv.mk
 include make/apps/gh.mk
 include make/apps/ghq.mk
+include make/apps/age.mk
 include make/apps/cosign.mk
 include make/apps/sops.mk
 

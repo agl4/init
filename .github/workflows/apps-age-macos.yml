@@ -1,0 +1,18 @@
+---
+name: age-macos
+
+on:
+  push:
+    paths:
+      - make/apps/age.mk
+      - share/app-age/age-sigsum-key.pub
+
+jobs:
+  app:
+    uses: ./.github/workflows/common-app-macos.yml
+    strategy:
+      matrix:
+        application:
+          - app-age
+    with:
+      application: ${{ matrix.application }}

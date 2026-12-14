@@ -107,6 +107,10 @@ To install a Python environment using [`pyenv`](https://github.com/pyenv/pyenv) 
 | Ubuntu              | [![pyenv-ubuntu](https://github.com/agl4/init/actions/workflows/apps-pyenv-ubuntu.yml/badge.svg?branch=main)](https://github.com/agl4/init/actions/workflows/apps-pyenv-ubuntu.yml)                                        |
 | openSUSE Tumbleweed | [![pyenv-opensuse-tumbleweed](https://github.com/agl4/init/actions/workflows/apps-pyenv-opensuse-tumbleweed.yml/badge.svg?branch=main)](https://github.com/agl4/init/actions/workflows/apps-pyenv-opensuse-tumbleweed.yml) |
 
+### `make app-age`
+
+To install [`age`](https://github.com/FiloSottile/age) with post-quantum key support from the prebuilt release binaries, use `make app-age`. The release is checked against its [Sigsum proof](https://github.com/FiloSottile/age/blob/main/SIGSUM.md) before anything is installed. An `age` installed earlier by the system package manager is removed afterwards. Requires `go`, to build the verifier.
+
 ## Testing
 
 To run the shell tests locally, ensure `bats` is installed and run:
