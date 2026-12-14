@@ -5,8 +5,6 @@
         {
             "customType": "regex",
             "fileMatch": [
-                "^make/apps/cosign.mk$",
-                "^make/apps/sops.mk$",
                 "^make/apps/ghq.mk$",
                 "^make/base/fish.mk$"
             ],
