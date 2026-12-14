@@ -52,15 +52,14 @@ if [ -n "$PUBKEY_TO_REMOVE" ] && [ -n "$PATH_IN_PASS" ] ; then
     _help
 fi
 
-_cleanup()
-{
-  rm "$_ca_pubkey_path"
-}
-trap _cleanup 1 2 3 6
-
 if [ -z "$PUBKEY_TO_REMOVE" ] ; then
     echo "Adding key ${PATH_IN_PASS} ..."
-    _ca_pubkey_path=${CA_PUBKEY_PATH:="$(mktemp)"}
+    _ca_pubkey_path=${CA_PUBKEY_PATH:-}
+    # Clean up only our own temp file, never the file passed with -f
+    if [ -z "$_ca_pubkey_path" ] ; then
+        _ca_pubkey_path="$(mktemp)"
+        trap 'rm -f "$_ca_pubkey_path"' EXIT
+    fi
     echo "Get public key of the CA..."
     echo "Waiting for GPG..."
     gopass "${PATH_IN_PASS}/public" > "$_ca_pubkey_path"

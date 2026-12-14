@@ -5,7 +5,7 @@ set -eu
 # Default values
 LENGTH=4
 PREFIX="L-"
-INCLUDE_NUMBERS=
+CHARSET="A-Z0-9"
 LOWER_CASE=
 UPPER_CASE=
 
@@ -29,7 +29,7 @@ EOF
 }
 
 # Parse command-line options
-while getopts l:p:n:hLU opt; do
+while getopts l:p:nhLU opt; do
   case "$opt" in
     l)
       if [[ "$OPTARG" =~ ^[0-9]+$ ]]; then
@@ -42,28 +42,14 @@ while getopts l:p:n:hLU opt; do
     U) UPPER_CASE=1 ;;
     L) LOWER_CASE=1 ;;
     p) PREFIX=$OPTARG ;;
-    n) INCLUDE_NUMBERS=1 ;;
+    n) CHARSET="A-Z" ;;
     h) show_help; exit 0 ;;
     *) echo "Error: Invalid option -$OPTARG"; exit 1 ;;
   esac
 done
 
-# Define character set
-if [ -n "$INCLUDE_NUMBERS" ]; then
-  CHARSET="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-else
-  CHARSET="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-fi
-
-# Generate random string (macOS & FreeBSD use jot, Linux uses tr)
-if command -v jot >/dev/null 2>&1; then
-  RANDOM_STRING=$(jot -r "$LENGTH" 65 90 | awk '{printf "%c", $1}')
-  if [ "$INCLUDE_NUMBERS" = true ]; then
-    RANDOM_STRING=$(jot -r "$LENGTH" 48 90 | awk '{printf "%c", ($1 < 58 || $1 > 64) ? $1 : ($1 + 7)}')
-  fi
-else
-  RANDOM_STRING=$( tr -dc "$CHARSET" < /dev/urandom | head -c "$LENGTH")
-fi
+# Generate random string. LC_ALL=C, because macOS tr rejects random bytes in UTF-8
+RANDOM_STRING=$(LC_ALL=C tr -dc "$CHARSET" < /dev/urandom | head -c "$LENGTH")
 
 # Output final result
 if [ -n "$UPPER_CASE" ] ; then

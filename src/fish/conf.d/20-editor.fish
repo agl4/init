@@ -1,4 +1,4 @@
 fish_vi_key_bindings
-set EDITOR vi
-set VISUAL vi
-set PAGER less
+set -gx EDITOR vi
+set -gx VISUAL vi
+set -gx PAGER less

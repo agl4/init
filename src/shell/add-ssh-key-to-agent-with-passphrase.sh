@@ -83,12 +83,7 @@ unset DISPLAY
 unset WAYLAND_DISPLAY
 SSH_ASKPASS=$(mktemp)
 export SSH_ASKPASS
-
-_cleanup()
-{
-  rm "$SSH_ASKPASS"
-}
-trap _cleanup 1 2 3 6
+trap 'rm -f "$SSH_ASKPASS"' EXIT
 
 cat <<EOF > "${SSH_ASKPASS}"
 #!/bin/sh
@@ -99,4 +94,3 @@ chmod +x "${SSH_ASKPASS}"
 echo Adding key "$opt_key"
 echo "Waiting for GPG..."
 ssh-add -t "$opt_lifetime" "$opt_key" < /dev/null
-_cleanup

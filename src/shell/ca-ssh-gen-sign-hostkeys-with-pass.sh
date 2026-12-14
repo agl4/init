@@ -3,7 +3,6 @@
 set -eu
 
 # options
-CA_SSH_FORCE_OVERWRITE_HOSTKEYS=""
 FORCE_OVERWRITE=""
 CERT_VALID="+1w"
 HOST_IDENTITY=""
@@ -59,13 +58,9 @@ fi
 # optional
 CERT_PRINCIPALS=${CERT_PRINCIPALS:="$HOST_IDENTITY"}
 
-# env vars
-if [ -n "$CA_SSH_FORCE_OVERWRITE_HOSTKEYS" ] ; then
-    FORCE_OVERWRITE=1
-fi
-
-# setup work files and directories
+# setup work files and directories, the private key is unencrypted at first
 _workdir="$(mktemp -d)"
+trap 'rm -rf "$_workdir"' EXIT
 _file_src_ssh_hostkey_private="${_workdir}/ed25519-private"
 _file_src_ssh_hostkey_public="${_file_src_ssh_hostkey_private}.pub"
 _file_src_ssh_hostkey_cert="${_file_src_ssh_hostkey_private}-cert.pub"
@@ -77,7 +72,7 @@ _file_dst_ssh_hostkey_public="${_directory_dst}/ssh_hostkey_public"
 _file_dst_ssh_hostkey_cert="${_directory_dst}/ssh_hostkey_cert"
 
 # check for existing files
-for i in "$_file_dst_ssh_hostkey_private" "$_file_dst_ssh_hostkey_private" "$_file_dst_ssh_hostkey_public" ; do
+for i in "$_file_dst_ssh_hostkey_private" "$_file_dst_ssh_hostkey_public" "$_file_dst_ssh_hostkey_cert" ; do
     if [ -e "$i" ] && [ -z "$FORCE_OVERWRITE" ] ; then
         echo "$i exits, use -F to overwrite files"
         exit 1
@@ -103,6 +98,3 @@ ssh-keygen -Us "$CA_PUBKEY_PATH" -I "$HOST_IDENTITY" -h -n "$CERT_PRINCIPALS" -V
 mv "$_file_src_ssh_hostkey_private" "$_file_dst_ssh_hostkey_private"
 mv "$_file_src_ssh_hostkey_public"  "$_file_dst_ssh_hostkey_public"
 mv "$_file_src_ssh_hostkey_cert"    "$_file_dst_ssh_hostkey_cert"
-
-# remove workdir
-rm -rf "$_workdir"

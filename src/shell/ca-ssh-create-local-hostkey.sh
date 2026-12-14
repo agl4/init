@@ -15,7 +15,6 @@ FORCE_OVERWRITE=""
 CERT_VALID="-1m:+60w"
 CA_PATH_IN_PASS="ca-ssh"
 DOMAIN_LIST="cs.mmegh.local be.mmegh.local me.mmegh.local mmegh.local tail6efd3.ts.net"
-CA_PUBKEY_PATH="$(mktemp)"
 
 _help(){
 
@@ -58,11 +57,9 @@ for domain in $DOMAIN_LIST ; do
     CERT_PRINCIPALS+=( "${HOST_SANS_DOMAIN}.${domain}" )
 done
 
-_cleanup()
-{
-  rm "$CA_PUBKEY_PATH"
-}
-trap _cleanup 1 2 3 6
+_workdir="$(mktemp -d)"
+trap 'rm -rf "$_workdir"' EXIT
+CA_PUBKEY_PATH="${_workdir}/ca.pub"
 
 # Use agent to request the user only once for the passphrase.  The timeout of
 # the key is relatively short, so there is no removal procedure implemented.
@@ -87,7 +84,7 @@ for _hostkey_pub in $(find /etc/ssh/ -type f -name "*.pub" | grep -v -- '-cert.p
         fi
     fi
 
-    _hostkey_pub_tmp=$(mktemp)
+    _hostkey_pub_tmp="${_workdir}/$(basename "$_hostkey_pub" .pub)"
     cp "$_hostkey_pub" "$_hostkey_pub_tmp"
     ssh-keygen \
         -Us "$CA_PUBKEY_PATH" \
@@ -98,7 +95,6 @@ for _hostkey_pub in $(find /etc/ssh/ -type f -name "*.pub" | grep -v -- '-cert.p
         "$_hostkey_pub_tmp"
     sudo cp -v "${_hostkey_pub_tmp}-cert.pub" "$_hostkey_cert"
     sudo chmod 0644 "$_hostkey_cert"
-    rm "$_hostkey_pub_tmp"
 done
 
 # Reload sshd to force reloading of keys and certificates

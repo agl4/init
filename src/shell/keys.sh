@@ -61,7 +61,8 @@ exit 1
 }
 
 if [ -f "$cert_name" ] ; then
-    pubkey_valid=$(ssh-keygen -Lf "$cert_name" | grep 'Valid:' | awk '{print $5}')
+    # "forever", "after X", "before Y" or "from X to Y". "forever" sorts after any date
+    pubkey_valid=$(ssh-keygen -Lf "$cert_name" | awk '$1 == "Valid:" {print ($2 == "after" ? "forever" : $NF)}')
     now="$(date +%Y-%m-%dT%H:%M:%S)"
     if [[ "$pubkey_valid" < "$now" ]] ; then
         _show_sign_error

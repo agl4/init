@@ -35,7 +35,8 @@ else
 fi
 
 _verify(){
-    cert_valid="$(ssh-keygen -Lf "$cert_name" | grep 'Valid:' | awk '{print $5}')"
+    # "forever", "after X", "before Y" or "from X to Y". "forever" sorts after any date
+    cert_valid="$(ssh-keygen -Lf "$cert_name" | awk '$1 == "Valid:" {print ($2 == "after" ? "forever" : $NF)}')"
     now="$(date +%FT%T)"
     if [[ "$cert_valid" < "$now" ]] ; then
         echo "WARNING cert expired: $cert_valid - $cert_name"

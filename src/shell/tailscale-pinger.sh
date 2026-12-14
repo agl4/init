@@ -29,9 +29,9 @@ _tailscale_ping(){
     if [ -f "$COOLDOWN_FILE" ] ; then
         # Create cutoff timestamp
         touch -d "59 minutes ago" "$CUTOFF"
-        # If cooldown active → exit
+        # If cooldown active → skip this host
         if [ "$COOLDOWN_FILE" -nt "$CUTOFF" ]; then
-            exit 0
+            return
         fi
     fi
     tailscale ping --c 3 --timeout 10s "$TARGET" > /dev/null 2>&1 || true

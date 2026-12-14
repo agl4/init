@@ -85,7 +85,7 @@ add_bw_label() {
 }
 
 # Process all files in DIR_WORK directory
-find "$DIR_WORK" -name "*.JPG" -o -name "*.jpg" -type f | while read -r file; do
+find "$DIR_WORK" -type f \( -name "*.JPG" -o -name "*.jpg" \) | while read -r file; do
   add_bw_label "$file"
 done
 
