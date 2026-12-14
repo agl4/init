@@ -8,7 +8,7 @@ on:
       - main
   # Rolling distros can break without a change here
   schedule:
-    - cron: '0 4 * * 1'
+    - cron: "0 4 * * 1"
 
 permissions:
   contents: read
