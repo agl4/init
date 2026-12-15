@@ -61,10 +61,19 @@ make server
 | `make shell`      | Installs the shell, git, GnuPG, SSH and tmux configuration, and the scripts  |
 | `make desktop`    | `install` and `shell`, plus the desktop settings                             |
 | `make server`     | `install` and `shell`, plus the `sshd` configuration                         |
-| `make app-nodenv` | Installs Node.js with [`nodenv`](https://github.com/nodenv/nodenv)           |
-| `make app-pyenv`  | Installs Python with [`pyenv`](https://github.com/pyenv/pyenv)               |
-| `make app-ghq`    | Installs [`ghq`](https://github.com/x-motemen/ghq)                           |
+| `make app-mise`   | Installs the developer tools with [mise](https://mise.jdx.dev)               |
+| `make gh-login`   | Logs in to GitHub with `gh` and lets git use it                              |
 | `make test-shell` | Runs the shell tests                                                         |
+
+### `make app-mise`
+
+Installs mise and the tools pinned in [`share/mise/config.toml`](./share/mise/config.toml): Node.js, Python, `gh`, `ghq`, `uv`, `ruff`, and the language servers and linters. `make desktop` runs it too. Not supported on FreeBSD or 32-bit Raspbian.
+
+The tools are on `PATH` through mise's shims directory, in shells, scripts and, on macOS, GUI apps. Add your own tools with `mise use -g`: they go to `~/.config/mise/config.toml`, which `make` never touches.
+
+To log in to GitHub and let git use `gh` over HTTPS, run `make gh-login` afterwards.
+
+Coming from the old `app-nodenv`, `app-pyenv` or `app-ghq` targets, `make app-mise` removes their shell setup and `~/.local/bin/ghq`. It leaves `~/.nodenv` and `~/.pyenv` alone, so delete those yourself once you are happy. Packages added with `npm -g` or `pip install` do not carry over.
 
 ## Testing
 

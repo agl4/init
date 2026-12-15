@@ -46,8 +46,6 @@ ghq = "1.11.2"
 "npm:prettier" = "3.10.3"
 "npm:vscode-langservers-extracted" = "4.10.0"
 "npm:yaml-language-server" = "2.0.0"
-# ~200 downloads a week; mise refuses anything under 1000 unless approved
-"npm:remark-language-server" = { version = "3.0.0", allow_low_downloads = true }
 ```
 - Node, Python, uv, ruff, ghq and the pip tools keep today's versions. `gh` and the npm tools are unpinned today, so they get the current release.
 - `pypi:pipenv` is written out because mise's short name uses a backend Renovate can't update.

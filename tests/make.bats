@@ -80,3 +80,51 @@ ssh_server() {
     GITHUB_ACTIONS=true ssh_server DISTRIBUTION=ubuntu
     grep -q "sshd_config_github_actions $BATS_TEST_TMPDIR/etc/sshd_config$" "$LOG"
 }
+
+# mise_mock VERSION: a mise that reports VERSION and logs everything else
+mise_mock() {
+    mkdir -p "$HOME/.local/bin"
+    printf '#!/bin/bash\n[ "$1" = version ] && { echo "%s linux-x64" ; exit ; }\necho "mise $*" >> "$LOG"\n' "$1" > "$HOME/.local/bin/mise"
+    chmod +x "$HOME/.local/bin/mise"
+}
+
+@test "make app-mise keeps a current mise and removes the old nodenv, pyenv and ghq setup" {
+    mise_mock "$(sed -n 's/^MISE_VERSION := //p' make/apps/mise.mk)"
+    printf '#!/bin/bash\necho "curl $*" >> "$LOG"\nexit 1\n' > "$BATS_TEST_TMPDIR/mocks/curl"
+    chmod +x "$BATS_TEST_TMPDIR/mocks/curl"
+    mkdir -p "$HOME/.config/bash/conf.d" "$HOME/.config/fish/conf.d"
+    touch "$HOME/.config/bash/conf.d/"{nodenv,pyenv}.bash "$HOME/.config/fish/conf.d/"{nodenv,pyenv}.fish "$HOME/.local/bin/ghq"
+    make app-mise OS=Linux
+    [ -z "$(grep "^curl" "$LOG")" ]
+    grep -q "^mise install$" "$LOG"
+    [ -f "$HOME/.config/mise/conf.d/init.toml" ]
+    [ -f "$HOME/.config/bash/conf.d/mise.bash" ]
+    [ -f "$HOME/.config/fish/conf.d/mise.fish" ]
+    [ -z "$(ls "$HOME/.config/bash/conf.d" "$HOME/.config/fish/conf.d" | grep -E 'nodenv|pyenv')" ]
+    [ ! -e "$HOME/.local/bin/ghq" ]
+}
+
+@test "make mise-migrate removes the old universal fish variables, and nothing else" {
+    command -v fish > /dev/null || skip "fish is not installed"
+    fish -c 'set -Ux PYENV_ROOT $HOME/.pyenv ; set -U fish_user_paths $HOME/.pyenv/bin /mine $HOME/.nodenv/bin'
+    make mise-migrate OS=Linux
+    [ "$(fish -c 'set -q -U PYENV_ROOT ; echo $status ; echo $fish_user_paths')" = "$(printf '1\n/mine')" ]
+    # A second run must not fail when there is nothing left to remove
+    make mise-migrate OS=Linux
+}
+
+@test "make app-mise runs the pinned installer when mise is another version" {
+    mise_mock 2020.1.1
+    # Saves an install.sh that logs what it was asked to install
+    cat <<'MOCK' > "$BATS_TEST_TMPDIR/mocks/curl"
+#!/bin/bash
+echo "curl $*" >> "$LOG"
+while [ $# -gt 0 ] ; do [ "$1" = -o ] && out=$2 ; shift ; done
+echo 'echo "install.sh $MISE_VERSION $MISE_INSTALL_PATH" >> "$LOG"' > "$out"
+MOCK
+    chmod +x "$BATS_TEST_TMPDIR/mocks/curl"
+    make app-mise OS=Linux
+    version=$(sed -n 's/^MISE_VERSION := //p' make/apps/mise.mk)
+    grep -q "releases/download/v$version/install.sh" "$LOG"
+    grep -q "^install.sh $version $HOME/.local/bin/mise$" "$LOG"
+}

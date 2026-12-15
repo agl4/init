@@ -1,0 +1,22 @@
+[tools]
+node = "24.21.0"
+python = "3.14.8"
+uv = "0.13.13"
+ruff = "0.17.7"
+gh = "2.107.0"
+ghq = "1.12.0"
+
+"pypi:bumpversion" = "0.6.0"
+"pypi:pipenv" = "2026.12.6"
+"pypi:yamllint" = "1.38.0"
+
+"npm:@ansible/ansible-language-server" = "26.6.0"
+"npm:bash-language-server" = "5.8.1"
+"npm:dockerfile-language-server-nodejs" = "0.15.0"
+"npm:dockerlint" = "0.3.9"
+"npm:markdownlint-cli" = "0.50.1"
+"npm:prettier" = "3.10.2"
+"npm:vscode-langservers-extracted" = "4.10.0"
+"npm:yaml-language-server" = "2.0.0"
+# ~200 downloads a week; mise refuses anything under 1000 unless approved
+"npm:remark-language-server" = { version = "3.0.0", allow_low_downloads = true }

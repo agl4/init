@@ -1,11 +1,18 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": ["config:recommended"],
+    "packageRules": [
+        {
+            "description": "One PR for all tools in share/mise/config.toml",
+            "matchManagers": ["mise"],
+            "groupName": "mise tools"
+        }
+    ],
     "customManagers": [
         {
             "customType": "regex",
             "fileMatch": [
-                "^make/apps/ghq.mk$",
+                "^make/apps/mise.mk$",
                 "^make/base/fish.mk$"
             ],
             "matchStrings": [

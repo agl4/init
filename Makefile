@@ -71,9 +71,7 @@ include make/base/kde.mk
 include make/server/ssh-server.mk
 
 # Include apps
-include make/apps/nodenv.mk
-include make/apps/pyenv.mk
-include make/apps/ghq.mk
+include make/apps/mise.mk
 
 .PHONY : directories
 directories:
