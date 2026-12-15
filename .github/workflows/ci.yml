@@ -1,0 +1,100 @@
+---
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  # Rolling distros can break without a change here
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y bats shellcheck
+      - run: git ls-files -z '*.sh' '*.bash' | xargs -0 shellcheck
+      - run: bats tests/
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.image == 'ubuntu:devel' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:13
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - ubuntu:26.04
+          - ubuntu:rolling
+          - ubuntu:devel
+          - fedora:46
+          - opensuse/tumbleweed
+          - opensuse/leap
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      LC_ALL: C.UTF-8
+      # mise downloads from GitHub, which rate-limits anonymous requests
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Install what checkout needs
+        if: startsWith(matrix.image, 'opensuse/')
+        run: zypper -n install tar gzip git
+      # sudo drops DEBIAN_FRONTEND, so set it in debconf too
+      - name: Make debconf noninteractive
+        if: startsWith(matrix.image, 'debian:') || startsWith(matrix.image, 'ubuntu:')
+        run: echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+      - uses: actions/checkout@v7
+      - &bootstrap
+        name: Bootstrap
+        run: BOOTSTRAP_DIR="$PWD" sh bootstrap.sh
+      - &shell
+        name: Run make shell again
+        run: make shell
+      - &apps
+        name: Install apps
+        run: make app-mise
+      - &test-apps
+        name: Test apps
+        run: make test-app-mise
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - *bootstrap
+      - *shell
+      - *apps
+      - *test-apps
+
+  freebsd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          run: |
+            set -e
+            BOOTSTRAP_DIR="$PWD" sh bootstrap.sh
+            gmake server

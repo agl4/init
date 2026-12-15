@@ -19,7 +19,7 @@ esac
 # Check if the current theme ends with '-dark' to determine if it's dark mode
 if [[ "$current_theme" == *-$dark_name ]]; then
     # Current theme is dark, change to light (strip '-dark' from theme name)
-    light_theme="${current_theme%-$dark_name}"
+    light_theme="${current_theme%-"$dark_name"}"
     gsettings set org.gnome.desktop.interface color-scheme "prefer-light"
     gsettings set org.gnome.desktop.interface gtk-theme "$light_theme"
     gsettings set org.gnome.desktop.wm.preferences theme "$light_theme"
@@ -39,7 +39,7 @@ if [ -x /usr/bin/plasma-apply-colorscheme ] ; then
         *BreezeDark*)  plasma-apply-colorscheme BreezeLight  ;;
         *BreezeLight*) plasma-apply-colorscheme BreezeDark ;;
         *BreezeClassic*) plasma-apply-colorscheme BreezeDark ;;
-        *openSUSE*) plasma-apply-colorscheme openSUSEdark ;;
         *openSUSEdark*) plasma-apply-colorscheme openSUSE ;;
+        *openSUSE*) plasma-apply-colorscheme openSUSEdark ;;
     esac
 fi

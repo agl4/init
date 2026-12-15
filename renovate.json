@@ -3,16 +3,16 @@
     "extends": ["config:recommended"],
     "packageRules": [
         {
-            "description": "The directory name fixes the Ubuntu release",
-            "matchFileNames": ["docker/ubuntu-*.04/Dockerfile"],
-            "enabled": false
+            "description": "One PR for all tools in share/mise/config.toml",
+            "matchManagers": ["mise"],
+            "groupName": "mise tools"
         }
     ],
     "customManagers": [
         {
             "customType": "regex",
             "fileMatch": [
-                "^make/apps/ghq.mk$",
+                "^make/apps/mise.mk$",
                 "^make/base/fish.mk$"
             ],
             "matchStrings": [

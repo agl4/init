@@ -46,8 +46,6 @@ ghq = "1.11.2"
 "npm:prettier" = "3.10.3"
 "npm:vscode-langservers-extracted" = "4.10.0"
 "npm:yaml-language-server" = "2.0.0"
-# ~200 downloads a week; mise refuses anything under 1000 unless approved
-"npm:remark-language-server" = { version = "3.0.0", allow_low_downloads = true }
 ```
 - Node, Python, uv, ruff, ghq and the pip tools keep today's versions. `gh` and the npm tools are unpinned today, so they get the current release.
 - `pypi:pipenv` is written out because mise's short name uses a backend Renovate can't update.
@@ -62,7 +60,7 @@ ghq = "1.11.2"
   4. macOS only: write the shims path to `/etc/paths.d/mise` for GUI apps such as Emacs.
   5. Clean up the old setup (see Migration).
 - `test-app-mise` fails if `mise ls --current --missing` prints anything, or if `node`, `python`, `gh`, `ghq`, `uv`, `ruff` or `prettier` doesn't resolve to the shims directory in **both** bash and fish.
-- `gh-login` moves here. See Risks for its one change.
+- `gh-login` returns here; PR 2 deleted it with `gh.mk`. See Risks for its one change.
 
 **`share/mise/mise.bash`** and **`share/mise/mise.fish`**, one line each:
 ```bash
@@ -77,11 +75,11 @@ fish_add_path --global --path --move --prepend $HOME/.local/share/mise/shims
 - `Makefile`: replace the four app includes with `make/apps/mise.mk`.
 - `.github/workflows/ci.yml`: in the `linux` and `macos` jobs, replace the nodenv and pyenv steps with `make app-mise` and `make test-app-mise`. Set `GITHUB_TOKEN` so downloads don't hit GitHub's anonymous rate limit. Lower the job timeout, since nothing compiles any more.
 - `renovate.json`: point the custom regex at `mise.mk` instead of `ghq.mk`, and group all mise tools into one PR.
-- `README.md`: in the target list, replace `app-nodenv`, `app-pyenv`, `app-gh` and `app-ghq` with `app-mise`, and describe it in one section.
+- `README.md`: in the target list, replace `app-nodenv`, `app-pyenv` and `app-ghq` with `app-mise`, and describe it in one section.
 
 ## Files to delete
 
-- `make/apps/{nodenv,pyenv,gh,ghq}.mk`
+- `make/apps/{nodenv,pyenv,ghq}.mk`
 - `share/app-nodenv/`, `share/app-pyenv/`
 
 ## Migration on existing machines

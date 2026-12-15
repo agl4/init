@@ -3,7 +3,8 @@
 set -eu
 
 # Disable SSH GUI prompts
-export GPG_TTY=$(tty 2>/dev/null || echo "")
+GPG_TTY=$(tty 2>/dev/null || echo "")
+export GPG_TTY
 export SSH_ASKPASS_REQUIRE=none
 unset SSH_ASKPASS
 unset DISPLAY

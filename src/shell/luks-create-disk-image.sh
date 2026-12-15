@@ -86,10 +86,10 @@ done
 
 [[ -n $FILENAME ]] || { usage >&2; die "Missing option -f FILE"; }
 
-[[ $SIZE =~ ^[1-9][0-9]{0,8}$ ]] && (( SIZE <= MAX_SIZE_MB )) \
+{ [[ $SIZE =~ ^[1-9][0-9]{0,8}$ ]] && (( SIZE <= MAX_SIZE_MB )); } \
     || die "Invalid size '$SIZE' (1..$MAX_SIZE_MB MiB)"
 
-[[ $ITER_TIME =~ ^[1-9][0-9]{0,6}$ ]] && (( ITER_TIME >= MIN_ITER_TIME )) \
+{ [[ $ITER_TIME =~ ^[1-9][0-9]{0,6}$ ]] && (( ITER_TIME >= MIN_ITER_TIME )); } \
     || die "Invalid iter-time '$ITER_TIME' (integer ms >= $MIN_ITER_TIME)"
 
 # Never operate through a symlink (could redirect writes to another file).
