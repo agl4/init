@@ -7,15 +7,19 @@ working environments.
 
 Supports:
 
-| Distribution/OS    \    Targets: | `make desktop` | `make server` |
-|----------------------------------|----------------|---------------|
-| macOS                            | *              |               |
-| Ubuntu `24.04`, `26.04`             | *              | *             |
-| Fedora `43`-`44`                 | *              | *             |
-| openSUSE Tumbleweed              | *              | *             |
-| openSUSE Leap `16`               | *              | *             |
-| FreeBSD `15`                     |                | *             |
-| Raspbian                         |                | *             |
+| Distribution/OS                          | `make desktop` | `make server` |
+|------------------------------------------|----------------|---------------|
+| macOS                                    | *              |               |
+| Debian `13`                              | *              | *             |
+| Ubuntu `24.04`, `26.04`, latest release  | *              | *             |
+| Fedora `46`                              | *              | *             |
+| openSUSE Tumbleweed                      | *              | *             |
+| openSUSE Leap                            | *              | *             |
+| openSUSE Slowroll                        | *              | *             |
+| FreeBSD                                  |                | *             |
+| Raspbian                                 |                | *             |
+
+CI tests every row except Slowroll and Raspbian, plus the Ubuntu development release.
 
 ## Prerequisites
 
@@ -51,37 +55,26 @@ make server
 
 ## GitHub authentication
 
-To authenticate git over HTTPS with GitHub use:
+Install `gh` with `make app-gh`, then log in and let git use it over HTTPS:
 
 ```shell
-gh auth login -p https
+make gh-login
 ```
 
-Also setup `gh` authentication to `.gitconfig`:
-
-```shell
-gh auth setup-git
-```
 ## Targets
 
-|               | `make desktop` | `make server` |
-|---------------|----------------|---------------|
-| `make base`   | *              | *             |
-| `make nodenv` | *              |               |
-| `make pyenv`  | *              |               |
-| `make server` |                | *             |
-
-### `make base`
-
-To install the base packages and setup shell use `make base`. This target is supported on all operating systems.
-
-### `make nodenv`
-
-To install a Node.js environment using [`nodenv`](https://github.com/nodenv/nodenv), use `make nodenv`
-
-### `make pyenv`
-
-To install a Python environment using [`pyenv`](https://github.com/pyenv/pyenv) use `make pyenv`.
+| Target            | What it does                                                                 |
+|-------------------|------------------------------------------------------------------------------|
+| `make install`    | Installs the base packages                                                   |
+| `make shell`      | Installs the shell, git, GnuPG, SSH and tmux configuration, and the scripts  |
+| `make desktop`    | `install` and `shell`, plus the desktop settings                             |
+| `make server`     | `install` and `shell`, plus the `sshd` configuration                         |
+| `make app-nodenv` | Installs Node.js with [`nodenv`](https://github.com/nodenv/nodenv)           |
+| `make app-pyenv`  | Installs Python with [`pyenv`](https://github.com/pyenv/pyenv)               |
+| `make app-gh`     | Installs the GitHub CLI, [`gh`](https://cli.github.com)                      |
+| `make app-ghq`    | Installs [`ghq`](https://github.com/x-motemen/ghq)                           |
+| `make gh-login`   | Logs in to GitHub with `gh` and sets it up for git                           |
+| `make test-shell` | Runs the shell tests                                                         |
 
 ## Testing
 
