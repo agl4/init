@@ -1,5 +1,5 @@
-PACKAGES += bash curl fish git mosh rsync sudo rsync
-PACKAGES += tmux python ca_root_nss fzf smartmontools gopass
+PACKAGES += rsync sudo
+PACKAGES += python ca_root_nss smartmontools
 
 .PHONY : freebsd-pkg-update
 freebsd-pkg-update :

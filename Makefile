@@ -52,7 +52,7 @@ DESKTOP_TARGETS :=
 SHELL_TARGETS :=
 
 # Default configuration
-PACKAGES = curl fish git tmux bash
+PACKAGES = curl fish git tmux bash fzf gopass mosh
 PACKAGES_REMOVE = pass pass-otp
 BASH_PREFIX := $(XDG_CONFIG_HOME)/bash/
 FISH_PREFIX := $(XDG_CONFIG_HOME)/fish/

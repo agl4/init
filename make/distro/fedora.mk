@@ -1,6 +1,6 @@
-PACKAGES += bash curl fish git gnupg-pkcs11-scd gnupg2 mosh
-PACKAGES += pcsc-lite pcsc-lite-ccid tmux rsync fzf git-lfs git-annex
-PACKAGES += openssh-server golang gopass
+PACKAGES += gnupg-pkcs11-scd gnupg2
+PACKAGES += pcsc-lite pcsc-lite-ccid rsync git-lfs git-annex
+PACKAGES += openssh-server golang
 
 .PHONY : fedora-upgrade
 fedora-upgrade :

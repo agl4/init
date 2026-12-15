@@ -2,7 +2,7 @@
 
 ## Context
 
-The repo has a workflow per distro and per app, eight near-identical Dockerfiles and three identical openSUSE files. Supporting a distro means editing several places, and they have already drifted apart. This PR gives each fact one home.
+The repo has a workflow per distro and per app, eight near-identical Dockerfiles and package lists that repeat what the `Makefile` already adds. Supporting a distro means editing several places, and they have already drifted apart. This PR gives each fact one home.
 
 **Not in scope:** replacing Make, or changing the helper scripts, the nodenv, pyenv, gh and ghq installers (PR 3), or the git settings (PR 4).
 
@@ -35,9 +35,10 @@ Only `ci.yml` and `release-please.yml` remain.
 
 ## 2. Distro files
 
-- `opensuse-leap.mk` and `opensuse-slowroll.mk` become `include make/distro/opensuse-tumbleweed.mk`, as `raspbian.mk` already does for Debian. The files stay, because the `Makefile` picks them by the `ID` in `/etc/os-release`. Only their duplicated content goes.
-- Distro and OS package lists drop `fish` and `tmux`, which the `Makefile` already adds everywhere.
-- Packages that `bootstrap.sh` also installs (`curl`, `git`, `bash`, `unzip`, `tar`, `sudo`) stay in every list that has them today, even where the `Makefile` adds them too.
+- `opensuse-leap.mk` and `opensuse-slowroll.mk` stay as they are. They are symlinks to `opensuse-tumbleweed.mk`, not copies, so the content already has one home. The `Makefile` picks the file by the `ID` in `/etc/os-release`, so all three names must exist. Don't write to the symlinks: that writes into `opensuse-tumbleweed.mk`.
+- Packages with the same name on every OS (`fzf`, `gopass`, `mosh`) move to `PACKAGES` in the `Makefile`. Distro and OS lists drop them, and `fish` and `tmux`, which the `Makefile` already adds everywhere.
+- `curl`, `git` and `bash` are listed only in the `Makefile`. `bootstrap.sh` still installs them, since it runs before `make`.
+- Other packages that `bootstrap.sh` also installs (`unzip`, `tar`, `sudo`) stay in every list that has them today.
 
 ## 3. README
 
@@ -45,9 +46,9 @@ Only `ci.yml` and `release-please.yml` remain.
 - List only targets that exist: `install`, `shell`, `desktop`, `server`, `app-nodenv`, `app-pyenv`, `app-gh`, `app-ghq`, `gh-login`, `test-shell`.
 - Supported versions match the CI matrix. The README says Fedora 43-44 today, while CI uses 46.
 
-## Open question
+## Resolved: Docker images
 
-Does anything outside this repo use the `ghcr.io/agl4/init/*` images? If so, keep `docker/` and its build workflow, and PR 3 must drop `make pyenv-deps` and `make nodenv-deps` from the Dockerfiles. Published images stay in the registry until you delete them.
+Nothing outside this repo uses the `ghcr.io/agl4/init/*` images. They only sped up CI, so `docker/` and its build workflow go. Published images stay in the registry until you delete them.
 
 ## Verification
 
