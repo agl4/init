@@ -73,7 +73,6 @@ include make/server/ssh-server.mk
 # Include apps
 include make/apps/nodenv.mk
 include make/apps/pyenv.mk
-include make/apps/gh.mk
 include make/apps/ghq.mk
 
 .PHONY : directories

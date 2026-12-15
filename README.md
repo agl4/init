@@ -53,14 +53,6 @@ The server environment contains the same base package set, shell configuration a
 make server
 ```
 
-## GitHub authentication
-
-Install `gh` with `make app-gh`, then log in and let git use it over HTTPS:
-
-```shell
-make gh-login
-```
-
 ## Targets
 
 | Target            | What it does                                                                 |
@@ -71,9 +63,7 @@ make gh-login
 | `make server`     | `install` and `shell`, plus the `sshd` configuration                         |
 | `make app-nodenv` | Installs Node.js with [`nodenv`](https://github.com/nodenv/nodenv)           |
 | `make app-pyenv`  | Installs Python with [`pyenv`](https://github.com/pyenv/pyenv)               |
-| `make app-gh`     | Installs the GitHub CLI, [`gh`](https://cli.github.com)                      |
 | `make app-ghq`    | Installs [`ghq`](https://github.com/x-motemen/ghq)                           |
-| `make gh-login`   | Logs in to GitHub with `gh` and sets it up for git                           |
 | `make test-shell` | Runs the shell tests                                                         |
 
 ## Testing

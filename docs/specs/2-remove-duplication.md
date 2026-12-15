@@ -4,7 +4,7 @@
 
 The repo has a workflow per distro and per app, eight near-identical Dockerfiles and package lists that repeat what the `Makefile` already adds. Supporting a distro means editing several places, and they have already drifted apart. This PR gives each fact one home.
 
-**Not in scope:** replacing Make, or changing the helper scripts, the nodenv, pyenv, gh and ghq installers (PR 3), or the git settings (PR 4).
+**Not in scope:** replacing Make, or changing the helper scripts, the nodenv, pyenv and ghq installers (PR 3), or the git settings (PR 4).
 
 ## 1. One CI workflow, no Docker images
 
@@ -21,7 +21,7 @@ Add `.github/workflows/ci.yml`, run on pull requests, pushes to `main`, and week
 - openSUSE images need `tar`, `gzip` and `git` installed before the checkout step.
 - Linux jobs set `DEBIAN_FRONTEND=noninteractive` and `LC_ALL=C.UTF-8`, replacing the Dockerfiles' locale setup.
 - The app steps keep today's coverage until PR 3 replaces them with mise. Nothing is cached and pyenv compiles Python, so allow about 30 minutes per job.
-- `gh` and `ghq` get no CI until PR 3. Today their workflows run only when `gh.mk` or `ghq.mk` changes, and PR 3 deletes both files.
+- `ghq` gets no CI until PR 3. Today its workflow runs only when `ghq.mk` changes, and PR 3 deletes that file.
 - One failing distro doesn't cancel the others, and `ubuntu:devel` may fail without failing the run.
 
 **Delete:**
@@ -43,7 +43,8 @@ Only `ci.yml` and `release-please.yml` remain.
 ## 3. README
 
 - One CI badge instead of the status tables.
-- List only targets that exist: `install`, `shell`, `desktop`, `server`, `app-nodenv`, `app-pyenv`, `app-gh`, `app-ghq`, `gh-login`, `test-shell`.
+- List only targets that exist: `install`, `shell`, `desktop`, `server`, `app-nodenv`, `app-pyenv`, `app-ghq`, `test-shell`.
+- Delete `make/apps/gh.mk`: `app-gh` and `gh-login` go, and PR 3 brings `gh` back through mise.
 - Supported versions match the CI matrix. The README says Fedora 43-44 today, while CI uses 46.
 
 ## Resolved: Docker images
