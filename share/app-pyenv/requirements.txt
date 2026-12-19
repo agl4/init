@@ -1,5 +1,5 @@
 bumpversion==0.6.0
-pipenv==2026.12.6
+pipenv==2026.14.2
 ruff==0.17.7
 yamllint==1.38.0
 uv==0.13.13
