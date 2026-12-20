@@ -12,10 +12,12 @@ do
     case "$options" in
         c) FILE_CONFIG="$OPTARG" ;;
         t) TARGETS+=("$OPTARG") ;;
+        *) exit 1 ;;
     esac
 done
 
 if [ -f "${FILE_CONFIG}" ] ; then
+    # shellcheck disable=SC1090 # the path is only known at run time
     source "${FILE_CONFIG}"
 else
     echo "ERROR: Config file missing: $FILE_CONFIG"
@@ -49,5 +51,5 @@ _tailscale_ping(){
 }
 
 for i in "${TARGETS[@]}"; do
-    _tailscale_ping $i
+    _tailscale_ping "$i"
 done

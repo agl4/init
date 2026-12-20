@@ -52,7 +52,7 @@ DESKTOP_TARGETS :=
 SHELL_TARGETS :=
 
 # Default configuration
-PACKAGES = curl fish git tmux bash
+PACKAGES = curl fish git tmux bash fzf gopass mosh
 PACKAGES_REMOVE = pass pass-otp
 BASH_PREFIX := $(XDG_CONFIG_HOME)/bash/
 FISH_PREFIX := $(XDG_CONFIG_HOME)/fish/
@@ -71,10 +71,7 @@ include make/base/kde.mk
 include make/server/ssh-server.mk
 
 # Include apps
-include make/apps/nodenv.mk
-include make/apps/pyenv.mk
-include make/apps/gh.mk
-include make/apps/ghq.mk
+include make/apps/mise.mk
 
 .PHONY : directories
 directories:

@@ -1,6 +1,5 @@
-PACKAGES += bash curl fish git mosh
-PACKAGES += rsync tmux fzf git-lfs git-annex ripgrep lsb-release
-PACKAGES += openssh-server cryptsetup udisks2 golang-go gopass gopass-archive-keyring
+PACKAGES += rsync git-lfs git-annex ripgrep lsb-release
+PACKAGES += openssh-server cryptsetup udisks2 golang-go gopass-archive-keyring
 
 # Key fingerprint 8086459860A915BA78CAAB6A686E9DE6E1AEFFBE
 GOPASS_KEYRING_SHA256 := 01bb162443f88415ec53093e5b2b466efb29bdcaecd247ae194d816ae7576bc7

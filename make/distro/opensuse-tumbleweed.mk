@@ -1,6 +1,6 @@
-PACKAGES += bash curl fish git gpg2 mosh
-PACKAGES += pcsc-lite pcsc-ccid tmux rsync fzf git-lfs git-annex
-PACKAGES += openssh-server gawk tar man-pages sudo go gopass
+PACKAGES += gpg2
+PACKAGES += pcsc-lite pcsc-ccid rsync git-lfs git-annex
+PACKAGES += openssh-server gawk tar man-pages sudo go
 
 .PHONY : opensuse-tumbleweed-upgrade
 opensuse-tumbleweed-upgrade :

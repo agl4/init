@@ -48,8 +48,14 @@ while getopts l:p:nhLU opt; do
   esac
 done
 
-# Generate random string. LC_ALL=C, because macOS tr rejects random bytes in UTF-8
-RANDOM_STRING=$(LC_ALL=C tr -dc "$CHARSET" < /dev/urandom | head -c "$LENGTH")
+# Generate random string. LC_ALL=C, because macOS tr rejects random bytes in UTF-8.
+# tr reads a fixed amount, so it never depends on SIGPIPE: where that signal is
+# ignored (GitHub Actions), tr | head hangs on macOS and prints errors on Linux
+RANDOM_STRING=
+while [ "${#RANDOM_STRING}" -lt "$LENGTH" ]; do
+    RANDOM_STRING+=$(head -c 512 /dev/urandom | LC_ALL=C tr -dc "$CHARSET")
+done
+RANDOM_STRING=${RANDOM_STRING:0:$LENGTH}
 
 # Output final result
 if [ -n "$UPPER_CASE" ] ; then
