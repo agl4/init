@@ -1,5 +1,5 @@
 # renovate: datasource=github-releases depName=jdx/mise versioning=semver registryUrl=https://github.com
-MISE_VERSION := 2026.12.21
+MISE_VERSION := 2026.12.23
 
 MISE := $(PREFIX)/mise
 MISE_SRC := share/mise
