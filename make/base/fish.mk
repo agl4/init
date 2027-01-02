@@ -1,5 +1,5 @@
 # renovate: datasource=github-releases depName=jorgebucaran/fisher versioning=semver registryUrl=https://github.com
-FISHER_VERSION := 5.0.0
+FISHER_VERSION := 5.1.0
 
 # Directories
 FISH_DIR_SRC := $(SRCDIR)/fish
